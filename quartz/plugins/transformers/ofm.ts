@@ -278,9 +278,10 @@ export const ObsidianFlavoredMarkdown: QuartzTransformerPlugin<Partial<Options>>
                 }
 
                 // treat as broken link if slug not in ctx.allSlugs
-                if (opts.disableBrokenWikilinks) {
+                // (also accept "shortest" links, which only give the end of the path)
+                if (opts.disableBrokenWikilinks && fp !== "") {
                   const slug = slugifyFilePath(fp as FilePath)
-                  const exists = ctx.allSlugs && ctx.allSlugs.includes(slug)
+                  const exists = ctx.allSlugs?.some((s) => s === slug || s.endsWith("/" + slug))
                   if (!exists) {
                     return {
                       type: "html",
